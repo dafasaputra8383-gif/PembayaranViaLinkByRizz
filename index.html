@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Payment Rizzstecu | Bayar dengan DANA</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0A0F1E 0%, #0B1525 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* decorative glowing orbs */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.2) 0%, rgba(6, 182, 212, 0) 70%);
+            top: -30vh;
+            left: -20vw;
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 80vh;
+            height: 80vh;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(2, 132, 199, 0) 70%);
+            bottom: -20vh;
+            right: -15vw;
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* main card container */
+        .payment-container {
+            max-width: 540px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(18px);
+            border-radius: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(79, 70, 229, 0.2);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        .payment-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 40px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(79, 70, 229, 0.4);
+        }
+
+        /* header section dengan brand */
+        .brand-header {
+            padding: 2rem 2rem 1rem 2rem;
+            text-align: center;
+            background: rgba(10, 14, 23, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4F46E5, #06B6D4);
+            width: 65px;
+            height: 65px;
+            border-radius: 28px;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+        }
+
+        .brand-icon i {
+            font-size: 2.2rem;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .brand-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFFFFF, #A5B4FC);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .brand-tag {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #94A3B8;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .brand-tag i {
+            font-size: 0.7rem;
+            color: #06B6D4;
+        }
+
+        /* main content */
+        .payment-card {
+            padding: 1.8rem 2rem 2rem 2rem;
+        }
+
+        /* jumlah bayar (opsional) deskripsi */
+        .amount-info {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1.8rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(4px);
+        }
+
+        .amount-info .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #9CA3AF;
+        }
+
+        .amount-info .value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #E0E7FF, #C7D2FE);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 8px;
+        }
+
+        .amount-info .value small {
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            color: #A5B4FC;
+        }
+
+        /* Bagian nomor DANA (highlight utama) */
+        .dana-section {
+            background: linear-gradient(125deg, rgba(6, 182, 212, 0.08), rgba(79, 70, 229, 0.05));
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            transition: all 0.2s;
+        }
+
+        .dana-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+        }
+
+        .dana-icon {
+            background: #1E293B;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .dana-icon i {
+            font-size: 1.8rem;
+            color: #06B6D4;
+        }
+
+        .dana-header-text h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #F1F5F9;
+        }
+
+        .dana-header-text p {
+            font-size: 0.75rem;
+            color: #94A3B8;
+            letter-spacing: 0.2px;
+        }
+
+        .nomor-wrapper {
+            background: #0F172A;
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+
+        .nomor-wrapper:hover {
+            border-color: #06B6D4;
+            box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+        }
+
+        .nomor-number {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nomor-number span:first-child {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #A0AEC0;
+            letter-spacing: 1px;
+        }
+
+        .nomor-number .dana-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Inter', monospace;
+            letter-spacing: 1px;
+            color: #FACC15;
+            background: rgba(250, 204, 21, 0.1);
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(95deg, #1F2A48, #10172D);
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #CBD5E1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(4px);
+            border: 1px solid #2D3A5E;
+        }
+
+        .copy-btn i {
+            font-size: 0.9rem;
+        }
+
+        .copy-btn:hover {
+            background: #2D3A66;
+            color: white;
+            border-color: #4F46E5;
+            transform: scale(0.97);
+        }
+
+        .an-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1.2rem;
+            padding: 0.7rem 1rem;
+            margin-top: 8px;
+        }
+
+        .an-info i {
+            color: #22D3EE;
+            font-size: 1rem;
+        }
+
+        .an-info span {
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: rgba(255,255,240,0.05);
+            padding: 0.2rem 0.9rem;
+            border-radius: 24px;
+            color: #E2E8F0;
+            letter-spacing: 0.3px;
+        }
+
+        .an-info strong {
+            font-weight: 700;
+            color: #FACC15;
+            margin-left: 5px;
+        }
+
+        /* petunjuk pembayaran */
+        .steps {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .steps h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9CA3AF;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: #CBD5E1;
+        }
+
+        .step .step-num {
+            background: #1E293B;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #06B6D4;
+        }
+
+        .qr-placeholder {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 0.8rem;
+            border-top: 1px dashed rgba(79, 70, 229, 0.3);
+        }
+
+        .qr-note {
+            font-size: 0.7rem;
+            color: #64748B;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #0F172A;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+        }
+
+        .qr-note i {
+            font-size: 0.7rem;
+        }
+
+        /* tombol buka dana (external) */
+        .btn-dana {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(105deg, #0F172A, #111827);
+            border: 1px solid #334155;
+            padding: 0.9rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #E2E8F0;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-dana i {
+            font-size: 1.2rem;
+            color: #06B6D4;
+        }
+
+        .btn-dana:hover {
+            background: #1F2A44;
+            border-color: #06B6D4;
+            color: white;
+            transform: scale(0.99);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5B6A8C;
+            padding: 1.5rem 1rem 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            margin-top: 0.5rem;
+        }
+
+        /* responsif touch friendly */
+        @media (max-width: 480px) {
+            .payment-card {
+                padding: 1.2rem 1.3rem 1.8rem;
+            }
+            .nomor-number .dana-number {
+                font-size: 1.2rem;
+            }
+            .brand-header h1 {
+                font-size: 1.5rem;
+            }
+            .copy-btn {
+                padding: 0.5rem 0.9rem;
+            }
+        }
+
+        /* animasi copy success */
+        .copy-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1E293B;
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            border-left: 4px solid #06B6D4;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+<div class="payment-container">
+    <div class="brand-header">
+        <div class="brand-icon">
+            <i class="fas fa-bolt"></i>
+        </div>
+        <h1>PAYMENT RIZZSTECU</h1>
+        <div class="brand-tag">
+            <i class="fas fa-shield-alt"></i> <span>Aman & Terpercaya</span> <i class="fas fa-circle-check"></i>
+        </div>
+    </div>
+
+    <div class="payment-card">
+        <!-- nominal opsional: gaya modern -->
+        <div class="amount-info">
+            <div class="label">Total Tagihan</div>
+            <div class="value">Rp 0 <small>(isi nominal)</small></div>
+            <div style="font-size: 0.7rem; margin-top: 6px; color:#6B7280;">bayar sesuai pesanan / top up</div>
+        </div>
+
+        <!-- Bagian utama NOMOR DANA -->
+        <div class="dana-section">
+            <div class="dana-header">
+                <div class="dana-icon">
+                    <i class="fab fa-dochub"></i>
+                </div>
+                <div class="dana-header-text">
+                    <h3>Dompet Digital DANA</h3>
+                    <p>Scan / transfer ke nomor berikut</p>
+                </div>
+            </div>
+
+            <!-- nomor + copy -->
+            <div class="nomor-wrapper" id="nomorWrapper">
+                <div class="nomor-number">
+                    <span>No. Rekening DANA :</span>
+                    <span class="dana-number" id="danaNumberDisplay">087880257370</span>
+                </div>
+                <button class="copy-btn" id="copyButton">
+                    <i class="fas fa-copy"></i> Salin
+                </button>
+            </div>
+
+            <!-- Nama Penerima F*R*S (dengan style) -->
+            <div class="an-info">
+                <i class="fas fa-user-check"></i>
+                <span>Atas Nama : <strong>F*R*S</strong></span>
+                <i class="fas fa-id-card" style="opacity:0.6;"></i>
+            </div>
+
+            <!-- pesan keamanan -->
+            <div style="font-size: 0.7rem; margin-top: 12px; color: #7E8AA8; display: flex; gap: 10px; align-items:center;">
+                <i class="fas fa-lock"></i> <span>Verifikasi nama penerima sebelum mengirim</span>
+            </div>
+        </div>
+
+        <!-- panduan transfer -->
+        <div class="steps">
+            <h4><i class="fas fa-list-ul"></i> Panduan Bayar via DANA</h4>
+            <div class="step-list">
+                <div class="step"><span class="step-num">1</span> Buka aplikasi DANA kamu</div>
+                <div class="step"><span class="step-num">2</span> Pilih "Transfer" atau "Kirim"</div>
+                <div class="step"><span class="step-num">3</span> Masukkan nomor: <strong style="color:#FACC15;">087880257370</strong></div>
+                <div class="step"><span class="step-num">4</span> Periksa nama penerima <strong style="color:#A5F3FF;">FA*R*S</strong></div>
+                <div class="step"><span class="step-num">5</span> Masukkan nominal & konfirmasi pembayaran</div>
+            </div>
+        </div>
+
+        <!-- Tombol aksi cepat BUKA DANA (deeplink) -->
+        <a href="https://link.dana.id/qris/?id=087880257370" class="btn-dana" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-google-pay"></i> Buka DANA & Transfer
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+        <!-- qris note / alternatif -->
+        <div class="qr-placeholder">
+            <div class="qr-note">
+                <i class="fas fa-qrcode"></i> Kirim via QRIS / Antar Dompet DANA
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <i class="far fa-clock"></i> 24 Jam | <i class="fas fa-check-circle"></i> Konfirmasi otomatis
+        </div>
+    </div>
+</div>
+
+<div id="copyToast" class="copy-toast">📋 Nomor DANA berhasil disalin!</div>
+
+<script>
+    (function() {
+        // Nomor DANA statis
+        const danaNumber = "087880257370";
+        const displayElement = document.getElementById("danaNumberDisplay");
+        const copyBtn = document.getElementById("copyButton");
+        const toastEl = document.getElementById("copyToast");
+
+        // fallback jika ada perubahan, set display
+        if(displayElement) displayElement.innerText = danaNumber;
+
+        // Fungsi untuk menampilkan toast dengan animasi
+        function showToast(message) {
+            if(!toastEl) return;
+            toastEl.textContent = message || "📋 Nomor DANA berhasil disalin!";
+            toastEl.style.opacity = "1";
+            toastEl.style.transform = "translateX(-50%) scale(1)";
+            setTimeout(() => {
+                toastEl.style.opacity = "0";
+                toastEl.style.transform = "translateX(-50%) scale(0.9)";
+            }, 2000);
+        }
+
+        // fungsi copy modern clipboard API
+        async function copyNumber() {
+            try {
+                await navigator.clipboard.writeText(danaNumber);
+                showToast("✅ Nomor DANA 087880257370 tersalin!");
+                // memberi efek visual pada tombol
+                if(copyBtn) {
+                    const originalHtml = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Tersalin!';
+                    copyBtn.style.background = "#0F3B3F";
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalHtml;
+                        copyBtn.style.background = "";
+                    }, 1500);
+                }
+            } catch (err) {
+                console.error("Gagal copy: ", err);
+                // fallback untuk browser lama
+                const textarea = document.createElement("textarea");
+                textarea.value = danaNumber;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+                showToast("📋 Disalin (manual) ke clipboard");
+                if(copyBtn) {
+                    const original = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> OK!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = original;
+                    }, 1200);
+                }
+            }
+        }
+
+        if(copyBtn) {
+            copyBtn.addEventListener("click", copyNumber);
+        }
+
+        // tambahan: klik pada nomor wrapper juga copy (UX)
+        const wrapper = document.getElementById("nomorWrapper");
+        if(wrapper) {
+            wrapper.style.cursor = "pointer";
+            wrapper.addEventListener("click", (e) => {
+                // jangan jika tombol copy yang di klik (sudah tertangani), tapi tetap aman
+                if(e.target.closest('.copy-btn')) return;
+                copyNumber();
+            });
+        }
+
+        // Animasi hover tambahan modern
+        const danaSection = document.querySelector(".dana-section");
+        if(danaSection) {
+            danaSection.addEventListener("mouseenter", () => {
+                danaSection.style.borderColor = "rgba(6, 182, 212, 0.5)";
+            });
+            danaSection.addEventListener("mouseleave", () => {
+                danaSection.style.borderColor = "rgba(6, 182, 212, 0.25)";
+            });
+        }
+    })();
+</script>
+</body>
+</html>
